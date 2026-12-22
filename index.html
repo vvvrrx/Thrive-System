@@ -1,0 +1,93 @@
+<!DOCTYPE html><!--保存为HTML5格式-->
+<html lang="zh-CN"><!--html根标签,lang=zh-CN属性，说明为中文(html里的为内容)-->
+<!--
+*属性：名+值，给该标签页附加额外信息
+*通用属性：
+id：命名变量
+class：分类名，可以多个标签共用（管样式）
+style：直接写这一条标签的样式
+title：鼠标悬停时的提示文字
+hidden：让元素隐藏
+专用属性：（特定标签才有）
+<a herf="网址"target="_blank">:herf是链接地址，target控制新窗口打开
+<img src="路径" alt="说明">：src是图片来源，alt是图片加载失败时的替代文字
+<meta charset="UTF-8">：charset 声明编码
+<script src="...">：src 引入外部脚本
+-->
+    <head>
+        <meta charset="UTF-8"><!--meta元信息标签，设置为中文-->
+        <meta name="viewport" content="width=device-width,initial-scale=1.0">
+        <!--指定当前信息类别  说明内容   宽度等于设备宽度    初始缩放比例1.0
+            name与content配对，类型决定可修改内容-->
+        <title>Thrive System</title>
+        <style>
+            body
+            {
+                text-align:center;
+                font-family:sans-serif;
+                background: #d8ecdc;
+                margin: 0;
+                padding: 20px;
+            }
+            h1
+            {
+                color: #14532d;
+                margin-bottom: 10px;
+            }
+            .card
+            {
+                background: #ffffff;
+                border: 1px solid #7fbf98;
+                border-radius: 12px;
+                padding: 18px;
+                margin: 14px auto;
+                max-width: 320px;
+            }
+            .card span:last-child
+             {
+                font-size: 26px;
+                font-weight: bold;
+                color: #2e7d5b;
+      }
+        </style>
+    </head>
+    <body>
+        <h1>Thrive System</h1><!--显示标题-->
+        <p id="updateTime">最后更新：--:--:--</p><!--单独存放id用JS动态改-->
+        <div class="card">
+        <span>温度:</span><span id="temp">--</span>
+        </div>
+        <div class="card">
+        <span>湿度:</span><span id="hum">--</span>
+        </div>
+        <div class="card">
+        <span>光照:</span><span id="light">--</span>
+        </div>   
+        <p id="status">正在读取...</p>          
+        <script><!--JS代码区-->
+            const URL="https://api.thingspeak.com/channels/3623288/feeds.json?results=1";<!--存地址-->
+            async function fetchData()<!--自定义函数-->
+            {
+                try<!--网络一切正常-->
+                {
+                    const response=await fetch(URL);<!--fetchJS内置函数,按这个网址向服务器发请求,拿回响应-->
+                    const data=await response.json();<!--json把返回的文字解析-->
+                    const feed=data.feeds[0];
+                    document.getElementById("temp").textContent=feed.field1;
+                    document.getElementById("hum").textContent=feed.field2;
+                    document.getElementById("light").textContent=feed.field3;
+                    document.getElementById("updateTime").textContent="最后更新："+new Date().toLocaleString();
+                    document.getElementById("status").textContent="读取成功";
+                }
+                catch(error)<!--若try里出错-->
+                {
+                    document.getElementById("status").textContent="更新失败";
+                    console.error(error);
+                } 
+            }
+            fetchData()<!--发送网络请求，-->
+            setInterval(fetchData,20000)
+        </script>
+    </body>
+
+</html>
